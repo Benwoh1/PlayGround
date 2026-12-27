@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>PIXEL ESTATE — Home Builder</title>
+  <style>
+    :root {
+      --ink:#26243a; --cream:#f5edcf; --paper:#fff7dc; --green:#5e9a61;
+      --green-dark:#2f5d4c; --blue:#72b4cb; --red:#de745d; --gold:#f1bd55;
+      --shadow:#b7a982;
+    }
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    body{margin:0;font-family:"Courier New",monospace;background:#dcd29f;color:var(--ink);overflow:hidden;user-select:none}
+    button{font-family:inherit}
+    #app{height:100dvh;width:100vw;display:grid;grid-template-rows:66px minmax(0,1fr) 178px;background:linear-gradient(#91cdd3 0 15%,#71a86d 15% 100%)}
+
+    /* top bar */
+    .topbar{display:flex;align-items:center;gap:12px;padding:8px 14px;background:var(--paper);border-bottom:4px solid var(--ink);box-shadow:0 4px 0 rgba(38,36,58,.16);z-index:5}
+    .brand{font-family:Impact,"Arial Black",sans-serif;font-size:20px;letter-spacing:1px;line-height:.9;white-space:nowrap}.brand b{color:#cf7558}.brand small{display:block;font-family:"Courier New",monospace;font-size:9px;color:#77715d;letter-spacing:3px;margin-top:5px}
+    .status{display:flex;gap:8px;margin-left:auto}.stat{height:46px;min-width:92px;padding:7px 9px;border:3px solid var(--ink);background:#fff;box-shadow:3px 3px 0 var(--shadow);font-size:10px;font-weight:900}.stat strong{display:block;font-size:16px;margin-top:2px}.stat.money strong{color:#4e8754}.stat.rating strong{color:#d78b43}
+
+    /* game world */
+    .world{position:relative;min-height:0;overflow:hidden;background:linear-gradient(150deg,#9bd0cf 0 17%,#78a95f 17% 100%)}
+    .world:before{content:"";position:absolute;left:-5%;right:-5%;top:-20px;height:105px;background:radial-gradient(ellipse at 12% 75%,#6e9d58 0 40px,transparent 41px),radial-gradient(ellipse at 28% 70%,#668c50 0 55px,transparent 56px),radial-gradient(ellipse at 88% 75%,#719b56 0 48px,transparent 49px),linear-gradient(#b4dfdc,#82b1b0);border-bottom:4px solid var(--ink)}
+    .cloud{position:absolute;width:70px;height:18px;background:white;border:3px solid var(--ink);top:38px;left:12%;box-shadow:15px -8px 0 -3px white,15px -8px 0 0 var(--ink),32px 2px 0 -3px white,32px 2px 0 0 var(--ink);opacity:.95}
+    .cloud.c2{left:68%;top:62px;transform:scale(.75)}
+    .plot-wrap{position:absolute;inset:38px 0 0;display:flex;align-items:center;justify-content:center}
+    .plot{position:relative;width:min(650px,88vw);aspect-ratio:1.6/1;transform-style:preserve-3d}
+    .tile-grid{position:absolute;inset:15% 5%;transform:skewY(-25deg) rotate(1deg);border:4px solid #4d7a53;overflow:hidden;background:#84a96a}
+    .tile-grid:before{content:"";position:absolute;inset:-20%;background-image:linear-gradient(45deg,rgba(255,255,255,.09) 25%,transparent 25%,transparent 75%,rgba(255,255,255,.09) 75%),linear-gradient(45deg,rgba(255,255,255,.09) 25%,transparent 25%,transparent 75%,rgba(255,255,255,.09) 75%);background-size:48px 48px;background-position:0 0,24px 24px}
+    .road{position:absolute;height:22%;width:70%;right:-12%;bottom:-4%;transform:skewY(-25deg);background:#aaa99a;border:4px solid #625f55;border-left:0;border-right:0}
+
+    /* isometric house */
+    .house{position:absolute;left:50%;top:48%;width:260px;height:190px;transform:translate(-50%,-50%) scale(.92);filter:drop-shadow(10px 12px 0 rgba(47,93,76,.28));transition:.25s}
+    .house-body{position:absolute;left:18px;bottom:16px;width:224px;height:118px;background:#e4b769;border:4px solid var(--ink);box-shadow:inset -12px 0 #d09c55}
+    .house-body:before{content:"";position:absolute;left:-4px;top:-42px;width:224px;height:58px;background:#f0c98a;border:4px solid var(--ink);transform:skewY(-25deg);transform-origin:bottom;clip-path:polygon(50% 0,100% 45%,100% 100%,0 100%,0 45%)}
+    .roof{position:absolute;z-index:2;left:-9px;top:-78px;width:237px;height:78px;background:#b95748;border:4px solid var(--ink);clip-path:polygon(50% 0,100% 63%,85% 100%,50% 45%,15% 100%,0 63%);box-shadow:inset 40px 0 #d66e56}
+    .roof:after{content:"";position:absolute;inset:22px 0 0;background:repeating-linear-gradient(90deg,transparent 0 20px,rgba(71,49,50,.25) 21px 24px)}
+    .chimney{position:absolute;z-index:4;right:45px;top:-45px;width:26px;height:44px;background:#8a5c50;border:4px solid var(--ink)}
+    .door{position:absolute;z-index:3;left:93px;bottom:-4px;width:48px;height:74px;background:#6c8e84;border:4px solid var(--ink);box-shadow:inset 6px 0 #8fa99c}.door:after{content:"";position:absolute;width:7px;height:7px;background:var(--gold);border:2px solid var(--ink);right:5px;top:35px}
+    .window{position:absolute;z-index:3;width:42px;height:42px;background:#7db9c7;border:4px solid var(--ink);box-shadow:inset 0 -5px #5e95a5}.window:before,.window:after{content:"";position:absolute;background:var(--ink)}.window:before{width:4px;height:100%;left:16px}.window:after{height:4px;width:100%;top:16px}.window.left{left:24px;bottom:31px}.window.right{right:24px;bottom:31px}
+    .deck{position:absolute;z-index:-1;left:-32px;bottom:-12px;width:290px;height:55px;background:#a96f48;border:4px solid var(--ink);transform:skewX(-35deg)}
+    .tree{position:absolute;width:48px;height:75px;right:-12px;bottom:26px}.tree:before{content:"";position:absolute;bottom:0;left:19px;width:12px;height:35px;background:#7a5137;border:3px solid var(--ink)}.tree:after{content:"";position:absolute;top:0;left:0;width:48px;height:48px;background:#557d4d;border:4px solid var(--ink);clip-path:polygon(50% 0,100% 35%,85% 100%,15% 100%,0 35%)}
+
+    .placement .house{filter:drop-shadow(10px 12px 0 rgba(47,93,76,.28)) drop-shadow(0 0 0 #fff)}
+
+    /* project panel */
+    .bottom{display:grid;grid-template-columns:1fr 280px;gap:10px;padding:10px;background:#e9dfbd;border-top:4px solid var(--ink);z-index:6;min-height:0}
+    .brief{display:grid;grid-template-columns:105px 1fr;gap:10px;border:3px solid var(--ink);background:var(--paper);padding:9px 10px;box-shadow:3px 3px 0 var(--shadow);min-width:0}
+    .portrait{position:relative;height:112px;background:#87bbb7;border:3px solid var(--ink);overflow:hidden}.portrait:before{content:"";position:absolute;width:58px;height:58px;border-radius:50%;background:#d99e72;border:3px solid var(--ink);left:22px;top:12px}.portrait:after{content:"";position:absolute;width:78px;height:55px;border-radius:40% 40% 0 0;background:#6e4d51;border:3px solid var(--ink);left:12px;bottom:-17px}
+    .brief-info{min-width:0}.client{font-size:10px;font-weight:900;text-transform:uppercase;color:#77715d}.brief h2{font-family:Impact,"Arial Black",sans-serif;font-size:20px;margin:3px 0 7px}.brief h2 span{color:#c66b54}.brief-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px}.brief-box{border-left:3px solid #c9bd91;padding-left:7px;font-size:9px}.brief-box b{display:block;font-size:13px;margin-top:3px}
+
+    .shop{border:3px solid var(--ink);background:#f6eed0;padding:7px;box-shadow:3px 3px 0 var(--shadow);display:flex;flex-direction:column;min-height:0}.shop-title{display:flex;align-items:center;justify-content:space-between;font-weight:900;font-size:12px;margin-bottom:5px}.shop-title span{color:#b6614e}.parts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;flex:1}.part{position:relative;border:3px solid var(--ink);background:#fff;box-shadow:2px 2px 0 var(--shadow);cursor:pointer;text-align:center;padding:4px 2px 25px;min-width:0}.part:active{transform:translate(2px,2px);box-shadow:none}.part.selected{background:#dfe9b5;outline:3px solid var(--gold)}.part-icon{height:52px;display:flex;align-items:center;justify-content:center}.part-name{font-size:9px;font-weight:900}.part-price{position:absolute;bottom:3px;left:0;width:100%;font-size:10px;color:#587d55;font-weight:900}.mini-window{width:38px;height:38px;background:#76aebd;border:4px solid var(--ink);position:relative}.mini-window:before{content:"";position:absolute;width:4px;height:100%;background:var(--ink);left:13px}.mini-window:after{content:"";position:absolute;height:4px;width:100%;background:var(--ink);top:13px}.mini-roof{width:48px;height:42px;background:#b95748;border:4px solid var(--ink);clip-path:polygon(50% 0,100% 100%,0 100%)}.mini-tree{width:32px;height:32px;background:#557d4d;border:4px solid var(--ink);clip-path:polygon(50% 0,100% 40%,82% 100%,18% 100%,0 40%);box-shadow:0 15px 0 -12px #7a5137}
+
+    .actions{position:absolute;right:292px;bottom:188px;display:flex;gap:8px;z-index:8}.action{border:3px solid var(--ink);background:var(--paper);box-shadow:3px 3px 0 var(--shadow);height:38px;padding:0 11px;font-weight:900;font-size:11px;cursor:pointer}.action.primary{background:#77a875}.action.danger{background:#d78370}
+
+    .toast{position:absolute;left:50%;top:82px;transform:translate(-50%,-20px);background:var(--ink);color:white;border:3px solid white;box-shadow:4px 4px 0 rgba(0,0,0,.25);padding:9px 14px;font-size:12px;font-weight:900;z-index:20;opacity:0;transition:.25s;pointer-events:none}.toast.show{opacity:1;transform:translate(-50%,0)}
+
+    .modal{position:absolute;inset:0;background:rgba(38,36,58,.72);z-index:30;display:none;align-items:center;justify-content:center;padding:20px}.modal.show{display:flex}.modal-card{width:min(420px,90vw);background:var(--paper);border:4px solid var(--ink);box-shadow:8px 8px 0 rgba(38,36,58,.5);text-align:center;padding:18px}.modal-card h2{font-family:Impact,"Arial Black",sans-serif;margin:4px 0;font-size:28px}.stars{font-size:30px;color:#efb54d;letter-spacing:4px}.modal-card p{font-size:12px;line-height:1.6}.modal-card button{height:42px;border:3px solid var(--ink);background:#77a875;box-shadow:3px 3px 0 var(--shadow);font-weight:900;cursor:pointer}
+
+    @media(max-width:700px){#app{grid-template-rows:58px minmax(0,1fr) 164px}.topbar{padding:6px 8px}.brand{font-size:16px}.brand small{display:none}.status{gap:4px}.stat{min-width:66px;height:42px;padding:5px}.stat strong{font-size:13px}.bottom{grid-template-columns:minmax(0,1fr) 168px;padding:6px;gap:6px}.brief{grid-template-columns:72px 1fr;padding:6px}.portrait{height:108px}.portrait:before{left:7px}.portrait:after{left:0}.brief h2{font-size:14px}.brief-grid{gap:2px}.brief-box{font-size:8px;padding-left:4px}.brief-box b{font-size:11px}.shop{padding:4px}.parts{gap:3px}.part{padding:2px 1px 23px}.part-icon{height:48px}.house{transform:translate(-50%,-50%) scale(.78)}.actions{right:180px;bottom:171px}.action{height:34px;padding:0 7px;font-size:9px}.plot{width:92vw}.cloud.c2{display:none}}
+    @media(max-width:420px){.bottom{grid-template-columns:minmax(0,1fr) 155px}.brief{grid-template-columns:62px 1fr}.portrait{height:108px}.brief-grid{grid-template-columns:1fr 1fr}.brief-box:nth-child(3){display:none}.house{transform:translate(-50%,-50%) scale(.68)}.brand{font-size:14px}.stat:nth-child(2){display:none}.actions{right:164px}}
+  </style>
+</head>
+<body>
+  <main id="app">
+    <header class="topbar">
+      <div class="brand">PIXEL <b>ESTATE</b><small>HOME BUILDERS</small></div>
+      <div class="status">
+        <div class="stat"><span>PROJECTS</span><strong id="projects">0 / 3</strong></div>
+        <div class="stat money"><span>BUDGET</span><strong id="budget">$18,500</strong></div>
+        <div class="stat rating"><span>RATING</span><strong id="rating">★ 0</strong></div>
+      </div>
+    </header>
+
+    <section class="world" id="world">
+      <div class="cloud"></div><div class="cloud c2"></div>
+      <div class="plot-wrap">
+        <div class="plot">
+          <div class="tile-grid"></div><div class="road"></div>
+          <div class="house" id="house">
+            <div class="roof"></div><div class="chimney"></div>
+            <div class="house-body"></div><div class="window left"></div><div class="window right"></div><div class="door"></div><div class="deck"></div>
+          </div>
+        </div>
+      </div>
+      <div class="actions"><button class="action" id="undo">UNDO</button><button class="action danger" id="reset">RESET</button><button class="action primary" id="submit">SUBMIT</button></div>
+      <div class="toast" id="toast">Added to the house</div>
+    </section>
+
+    <section class="bottom">
+      <article class="brief">
+        <div class="portrait"></div>
+        <div class="brief-info">
+          <div class="client" id="client">NEW CLIENT • PROJECT 1</div>
+          <h2 id="briefTitle">THE <span>GARDEN</span> COTTAGE</h2>
+          <div class="brief-grid">
+            <div class="brief-box">BUDGET<b id="briefBudget">$18,500</b></div>
+            <div class="brief-box">STYLE<b id="style">COZY</b></div>
+            <div class="brief-box">SPEND<b id="spent">$0</b></div>
+          </div>
+        </div>
+      </article>
+      <aside class="shop">
+        <div class="shop-title">BUILD SHOP <span id="itemCount">$0 spent</span></div>
+        <div class="parts">
+          <button class="part" data-type="window" data-cost="1800"><div class="part-icon"><div class="mini-window"></div></div><div class="part-name">WINDOW</div><div class="part-price">$1.8K</div></button>
+          <button class="part" data-type="roof" data-cost="6500"><div class="part-icon"><div class="mini-roof"></div></div><div class="part-name">ROOF</div><div class="part-price">$6.5K</div></button>
+          <button class="part" data-type="tree" data-cost="900"><div class="part-icon"><div class="mini-tree"></div></div><div class="part-name">TREE</div><div class="part-price">$900</div></button>
+        </div>
+      </aside>
+    </section>
+    <div class="modal" id="modal"><div class="modal-card"><div class="stars" id="stars">★★★</div><h2 id="modalTitle">PROJECT COMPLETE</h2><p id="modalText"></p><button id="next">NEXT PROJECT</button></div></div>
+  </main>
+
+  <script>
+    const projects=[
+      {name:'THE GARDEN COTTAGE',style:'COZY',budget:18500,ideal:['window','roof','tree']},
+      {name:'THE SUNSET RETREAT',style:'MODERN',budget:22000,ideal:['window','window','roof']},
+      {name:'THE FAMILY NEST',style:'RUSTIC',budget:27000,ideal:['roof','tree','tree','window']}
+    ];
+    let index=0,spent=0,items=[],ratingTotal=0;
+    const $=s=>document.querySelector(s);
+    function money(n){return '$'+n.toLocaleString('en-US')}
+    function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),1400)}
+    function load(){const p=projects[index];spent=0;items=[];$('#house').dataset.reset='1';$('.tile-grid');$('#projects').textContent=index+' / 3';$('#budget').textContent=money(p.budget);$('#briefBudget').textContent=money(p.budget);$('#client').textContent='NEW CLIENT • PROJECT '+(index+1);$('#briefTitle').innerHTML=p.name.replace(/^THE /,'THE <span>').replace(/ (\w+)$/,' $1</span>');if(!$('#briefTitle').innerHTML.includes('</span>'))$('#briefTitle').innerHTML=p.name;$('#style').textContent=p.style;$('#spent').textContent='$0';$('#itemCount').textContent='$0 spent';document.querySelectorAll('.part').forEach(x=>x.classList.remove('selected'));$('.house .tree')?.remove();$('.house .window.extra')?.remove();$('#house').style.transform='';updateHouse()}
+    function updateHouse(){
+      document.querySelectorAll('.house .extra-window,.house .tree').forEach(e=>e.remove());
+      items.filter(x=>x==='window').forEach((_,i)=>{const w=document.createElement('div');w.className='window extra-window';w.style.cssText=i?'width:38px;height:38px;right:9px;bottom:34px;':'width:38px;height:38px;left:8px;bottom:34px';$('#house').appendChild(w)});
+      if(items.includes('roof')){$('#house .roof').style.background='#df6d56'}
+      else $('#house .roof').style.background='#b95748';
+      if(items.includes('tree')){const t=document.createElement('div');t.className='tree';$('#house').appendChild(t)}
+      $('#spent').textContent=money(spent);$('#itemCount').textContent=money(spent)+' spent';$('#budget').textContent=money(projects[index].budget-spent);$('#house').classList.add('placement');setTimeout(()=>$('#house').classList.remove('placement'),220)
+    }
+    document.querySelectorAll('.part').forEach(btn=>btn.addEventListener('click',()=>{const cost=+btn.dataset.cost,type=btn.dataset.type,p=projects[index];if(spent+cost>p.budget){toast('Over budget!');return}if(items.filter(x=>x===type).length>=3){toast('Already enough');return}spent+=cost;items.push(type);btn.classList.add('selected');updateHouse();toast(type==='roof'?'Roof installed':type==='window'?'Window added':'Tree planted')}));
+    $('#undo').onclick=()=>{if(!items.length){toast('Nothing to undo');return}const type=items.pop(),btn=document.querySelector('.part[data-type="'+type+'"]');spent-=+btn.dataset.cost;if(!items.includes(type))btn.classList.remove('selected');updateHouse();toast('Last item removed')};
+    $('#reset').onclick=()=>{items=[];spent=0;document.querySelectorAll('.part').forEach(x=>x.classList.remove('selected'));updateHouse();toast('Project reset')};
+    $('#submit').onclick=()=>{const p=projects[index];let exact=items.filter(x=>p.ideal.includes(x)).length;let score=1;if(spent>0&&spent<=p.budget*.75)score=3;else if(spent<=p.budget*.9)score=2;if(items.length===0)score=1;if(score===3&&items.length>=p.ideal.length)score=3;ratingTotal+=score;$('#rating').textContent='★ '+ratingTotal;$('#stars').textContent='★'.repeat(score)+'☆'.repeat(3-score);$('#modalTitle').textContent=score===3?'PERFECT FIT':score===2?'NICE HOME':'A LITTLE OFF';$('#modalText').innerHTML='Spent <b>'+money(spent)+'</b> of <b>'+money(p.budget)+'</b>. '+(score===3?'The client loves every detail.':score===2?'The client likes it, but trimmed features would improve the fit.':'You missed the brief. Try a more balanced build.');$('#next').textContent=index===projects.length-1?'PLAY AGAIN':'NEXT PROJECT';$('#modal').classList.add('show')};
+    $('#next').onclick=()=>{$('#modal').classList.remove('show');if(index===projects.length-1){index=0;ratingTotal=0;$('#rating').textContent='★ 0'}else index++;$('#projects').textContent=index+' / 3';load()};
+    load();
+  </script>
+</body>
+</html>
