@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0b121c">
+  <link rel="icon" href="data:,">
+  <title>Blue Line: Pursuit</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Blue Line home"><span class="brand-mark">✦</span><span>BLUE LINE <b>///</b></span></a>
+      <div class="wallet"><span class="wallet-icon">＄</span><span id="wallet">0</span></div>
+    </header>
+    <section class="game-frame" aria-label="Police chase game">
+      <canvas id="game" width="480" height="840" aria-label="Top down police chase gameplay"></canvas>
+      <div id="screen" class="screen"></div>
+      <div class="game-hud" id="hud" hidden>
+        <div class="hud-top"><div class="hud-card"><small>CHASE TIME</small><strong id="timer">00:00</strong></div><div class="heat"><small>WANTED</small><div id="stars">★☆☆☆☆</div></div><div class="hud-card cash-card"><small>BOUNTY</small><strong id="runCash">$0</strong></div></div>
+        <div class="hud-bottom"><div class="health-wrap"><div class="health-label"><span>VEHICLE INTEGRITY</span><b id="healthText">100%</b></div><div class="health-track"><i id="healthBar"></i></div><div class="boost-track" aria-label="Boost charge"><i id="boostBar"></i></div></div><div class="ammo" id="ammo">● ● ● ● ●</div></div>
+        <button class="pause-btn" id="pauseBtn" aria-label="Pause">Ⅱ</button>
+      </div>
+      <div class="mobile-controls" id="mobileControls" hidden>
+        <button class="control steer" data-control="left" aria-label="Steer left">‹</button>
+        <button class="control steer" data-control="right" aria-label="Steer right">›</button>
+        <button class="control action fire" data-control="fire">FIRE <span>●</span></button>
+        <button class="control action boost" data-control="boost">BOOST <span>↗</span></button>
+      </div>
+    </section>
+    <footer class="footer"><span>PRECINCT 09 <i>•</i> HARBOR DISTRICT</span><span id="bestScore">PERSONAL BEST &nbsp; $0</span></footer>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>
