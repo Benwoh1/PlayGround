@@ -4,7 +4,7 @@
   const W=480,H=840,screen=document.getElementById('screen');
   const hud=document.getElementById('hud'),controls=document.getElementById('mobileControls');
   const storeKey='blueLineSaveV1';
-  let save=(()=>{try{const raw=JSON.parse(localStorage.getItem(storeKey))||{};return {cash:0,best:0,engine:0,armor:0,weapon:0,handling:0,brakes:0,car:'cruiser',ownedCars:raw.ownedCars||['cruiser'],...raw}}catch{return {cash:0,best:0,engine:0,armor:0,weapon:0,handling:0,brakes:0,car:'cruiser',ownedCars:['cruiser']}}})();
+  let save=(()=>{try{const raw=JSON.parse(localStorage.getItem(storeKey))||{};return {cash:0,best:0,engine:0,armor:0,weapon:0,handling:0,brakes:0,cooling:0,recovery:0,car:'cruiser',ownedCars:raw.ownedCars||['cruiser'],...raw}}catch{return {cash:0,best:0,engine:0,armor:0,weapon:0,handling:0,brakes:0,cooling:0,recovery:0,car:'cruiser',ownedCars:['cruiser']}}})();
   const persist=()=>{localStorage.setItem(storeKey,JSON.stringify(save));updateWallet()};
   const money=n=>'$'+Math.floor(n).toLocaleString('en-US');
   const upgrades=[
@@ -12,13 +12,17 @@
     {key:'armor',name:'Reinforced panels',desc:'Stronger vehicle integrity',icon:'⬡',cost:[160,340,620,980]},
     {key:'weapon',name:'Tactical loadout',desc:'Larger magazine and firerate',icon:'⌁',cost:[200,400,700,1200]},
     {key:'handling',name:'Sport handling',desc:'Sharper steering response',icon:'◇',cost:[220,460,800,1300]},
-    {key:'brakes',name:'Interceptor brakes',desc:'Faster boost recharge',icon:'▾',cost:[140,300,560,900]}
+    {key:'brakes',name:'Interceptor brakes',desc:'Faster boost recharge',icon:'▾',cost:[140,300,560,900]},
+    {key:'cooling',name:'Thermal cooling',desc:'Longer sustained boost',icon:'❄',cost:[240,480,860,1400]},
+    {key:'recovery',name:'Field repair kit',desc:'Passive integrity recovery',icon:'+',cost:[260,520,900,1500]}
   ];
   const policeCars=[
     {key:'cruiser',name:'Vanguard Cruiser',role:'Balanced patrol',cost:0,color:'#e9f0f1',top:0,armor:0,handling:0},
     {key:'interceptor',name:'Sable Interceptor',role:'Fast pursuit',cost:850,color:'#3d4a58',top:18,armor:-8,handling:18},
     {key:'tank',name:'Rook Pursuit SUV',role:'Heavy armor',cost:1200,color:'#7c8c7d',top:-12,armor:24,handling:-10},
-    {key:'stealth',name:'Nightwatch Unit',role:'Boost specialist',cost:1600,color:'#17212d',top:10,armor:5,handling:8}
+    {key:'stealth',name:'Nightwatch Unit',role:'Boost specialist',cost:1600,color:'#17212d',top:10,armor:5,handling:8},
+    {key:'mustang',name:'Falcon Pursuit',role:'Extreme acceleration',cost:2100,color:'#b7d8de',top:28,armor:-12,handling:12},
+    {key:'riot',name:'Sentinel Riot',role:'Maximum armor',cost:2800,color:'#536052',top:-18,armor:42,handling:-16}
   ];
   const enemyTypes={suspect:{name:'Suspect',bounty:85,hp:2,color:'#c54b46'},courier:{name:'Courier',bounty:130,hp:3,color:'#d99b42'},armored:{name:'Armored',bounty:220,hp:5,color:'#65715f'},boss:{name:'Dreadnought',bounty:500,hp:9,color:'#3b3139'}};
   let mode='menu',game=null,keys={},last=0,accum=0,screenShake=0,ambient=0;
@@ -51,8 +55,8 @@
   }
   function fire(){if(game.ammo<=0||game.shotCd>0||game.reload>0)return;game.ammo--;game.shotCd=Math.max(.13,.34-(save.weapon||0)*.045);game.shots.push({x:game.x,y:game.y-39,life:1});if(game.ammo===0)game.reload=Math.max(.72,1.05-(save.weapon||0)*.06);updateHud()}
   function damage(n){if(game.damageCd>0)return;game.hp-=n;game.damageCd=.8;screenShake=7;game.flash=.13;for(let i=0;i<8;i++)game.particles.push({x:game.x+(Math.random()-.5)*20,y:game.y-5,vx:(Math.random()-.5)*100,vy:(Math.random()-.5)*100,life:.5,color:'#ffc071'});if(game.hp<=0)endGame()}
-  function update(dt){if(mode!=='playing')return;game.elapsed+=dt;game.cash+=dt*1.15;game.laneOffset=(game.laneOffset+game.roadSpeed*dt)%840;game.shotCd-=dt;game.damageCd-=dt;game.flash=Math.max(0,game.flash-dt);game.boosting=(keys.ShiftLeft||keys.ShiftRight||keys['boost'])&&game.boost>0;if(game.boosting){game.boost=Math.max(0,game.boost-dt*(35-(save.brakes||0)*3))}else game.boost=Math.min(100,game.boost+dt*(13+(save.brakes||0)*2));ui.boost.style.width=game.boost+'%';let steer=(keys.ArrowLeft||keys.KeyA||keys.left?-1:0)+(keys.ArrowRight||keys.KeyD||keys.right?1:0);game.x+=steer*(260+(save.engine||0)*22+(save.handling||0)*26)*dt;game.x=Math.max(96,Math.min(384,game.x));game.roadSpeed=220+(save.engine||0)*18+(game.car?.top||0)+Math.min(100,game.elapsed*1.7);if(game.boosting)game.roadSpeed+=90;game.spawn-=dt;if(game.spawn<=0){spawnCar();game.spawn=Math.max(.62,1.05-game.elapsed*.003)+Math.random()*.48}
-    if(game.boosting)game.boost=Math.max(0,game.boost-dt*(35-(save.brakes||0)*3));
+  function update(dt){if(mode!=='playing')return;game.elapsed+=dt;game.cash+=dt*1.15;game.laneOffset=(game.laneOffset+game.roadSpeed*dt)%840;game.shotCd-=dt;game.damageCd-=dt;game.flash=Math.max(0,game.flash-dt);game.boosting=(keys.ShiftLeft||keys.ShiftRight||keys['boost'])&&game.boost>0;if(game.boosting){game.boost=Math.max(0,game.boost-dt*(35-(save.brakes||0)*3-(save.cooling||0)*2))}else game.boost=Math.min(100,game.boost+dt*(13+(save.brakes||0)*2));if((save.recovery||0)>0&&game.hp<game.maxHp)game.hp=Math.min(game.maxHp,game.hp+dt*(.35+(save.recovery||0)*.45));ui.boost.style.width=game.boost+'%';let steer=(keys.ArrowLeft||keys.KeyA||keys.left?-1:0)+(keys.ArrowRight||keys.KeyD||keys.right?1:0);game.x+=steer*(260+(save.engine||0)*22+(save.handling||0)*26)*dt;game.x=Math.max(96,Math.min(384,game.x));game.roadSpeed=220+(save.engine||0)*18+(game.car?.top||0)+Math.min(100,game.elapsed*1.7);if(game.boosting)game.roadSpeed+=90;game.spawn-=dt;if(game.spawn<=0){spawnCar();game.spawn=Math.max(.62,1.05-game.elapsed*.003)+Math.random()*.48}
+
     if(keys.Space||keys.fire)fire();if(game.ammo===0&&game.reload>0){game.reload-=dt;if(game.reload<=0){game.ammo=game.maxAmmo;updateHud()}}
     for(let i=game.shots.length-1;i>=0;i--){let s=game.shots[i];s.y-=600*dt;s.life-=dt;if(s.life<=0||s.y<-20)game.shots.splice(i,1)}
     for(let i=game.cars.length-1;i>=0;i--){let c=game.cars[i],rate=game.roadSpeed*(c.type==='suspect'?.68:.82);c.y+=rate*dt;if(c.type==='suspect')c.x+=Math.sin(game.elapsed*2+c.phase)*24*dt;c.x=Math.max(105,Math.min(375,c.x));if(!c.passed&&c.y>game.y+35){c.passed=true;if(c.type==='suspect'){game.cash+=15;game.nearMiss++;}}if(Math.abs(c.x-game.x)<31&&Math.abs(c.y-game.y)<42){if(c.type==='suspect'){damage(16+save.armor*-2);c.y-=28;c.x+=(c.x<game.x?-1:1)*35}else{damage(22+save.armor*-2);c.y+=85;c.x+=(c.x<game.x?-1:1)*39}}if(c.y>H+70)game.cars.splice(i,1)}
