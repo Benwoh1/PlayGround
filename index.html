@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f1e8">
+  <title>Little Market — Store Day</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.82em%22 font-size=%2280%22>✿</text></svg>">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="game-shell">
+    <header class="topbar">
+      <div class="brand"><div class="brand-mark">✿</div><div><div class="brand-name">little market</div><div class="brand-sub">YOUR NEIGHBORHOOD STORE</div></div></div>
+      <button class="icon-button sound-button" id="soundBtn" aria-label="Toggle sound">♫</button>
+    </header>
+    <section class="stats-row" aria-label="Store stats">
+      <div class="stat-card cash-card"><span class="stat-icon">＄</span><div><small>WALLET</small><strong id="cash">$120</strong></div><span class="cash-change" id="cashChange"></span></div>
+      <div class="stat-card"><span class="stat-icon">☀</span><div><small>STORE DAY</small><strong id="day">01 <i>·</i> 8:00 AM</strong></div></div>
+      <div class="stat-card customers-card"><span class="stat-icon">♙</span><div><small>HAPPY SHOPPERS</small><strong id="served">0</strong></div></div>
+    </section>
+    <section class="store-card">
+      <div class="scene-heading"><div><span class="live-dot"></span><span id="storeStatus">STORE OPEN</span></div><span class="weather">☀ &nbsp; SUNNY DAY</span></div>
+      <div class="canvas-wrap" id="canvasWrap"><canvas id="storeCanvas" aria-label="Top-down view of your grocery store"></canvas><div class="toast" id="toast"></div></div>
+      <div class="scene-footer"><span><i class="legend-dot you"></i>You</span><span><i class="legend-dot shopper"></i>Shoppers</span><span><i class="legend-dot shelf"></i>Product shelves</span><span class="controls-hint">WASD / arrows to move</span></div>
+    </section>
+    <section class="action-panel">
+      <div class="action-copy"><div class="eyebrow" id="contextEyebrow">STOREKEEPER TIP</div><div id="contextText">Keep your shelves full to welcome more shoppers.</div></div>
+      <button class="primary-action" id="interactBtn"><span class="action-key">E</span><span id="interactText">LOOK AROUND</span><span class="action-arrow">↗</span></button>
+    </section>
+    <nav class="bottom-bar" aria-label="Store management">
+      <button class="nav-button active" data-panel="store"><span>⌂</span><small>STORE</small></button>
+      <button class="nav-button" data-panel="supplies"><span>▤</span><small>SUPPLIES</small><b class="nav-badge" id="supplyBadge">!</b></button>
+      <button class="nav-button" data-panel="upgrades"><span>✧</span><small>UPGRADES</small></button>
+      <button class="nav-button" data-panel="goals"><span>☷</span><small>GOALS</small></button>
+    </nav>
+    <div class="modal-backdrop" id="modalBackdrop" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button class="modal-close" id="modalClose" aria-label="Close">×</button><div class="modal-kicker" id="modalKicker">MANAGE YOUR STORE</div><h2 id="modalTitle">Supplies</h2><div id="modalContent"></div></section></div>
+    <div class="dpad" aria-label="Movement controls"><button class="pad up" data-dir="up" aria-label="Move up">⌃</button><button class="pad left" data-dir="left" aria-label="Move left">‹</button><button class="pad down" data-dir="down" aria-label="Move down">⌄</button><button class="pad right" data-dir="right" aria-label="Move right">›</button></div>
+    <div class="notice" id="notice" aria-live="polite"></div>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>
